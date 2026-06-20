@@ -126,7 +126,7 @@ See [AI Usage](#ai-usage) for full disclosure on the labeling method.
 
 | Hyperparameter | Value | Rationale |
 |---|---|---|
-| epochs | 3 | Default; validation accuracy was still improving (epoch 3 val acc = 0.633) |
+| epochs | 3 | Default; validation accuracy was still improving (epoch 3 val acc = 0.667) |
 | learning rate | 2e-5 | Standard DistilBERT fine-tuning LR |
 | batch size | 16 | Maximum that fits comfortably on T4 GPU at 256-token sequences |
 | warmup steps | 50 | Prevents large gradient updates in the first ~30 training examples |
@@ -286,7 +286,7 @@ What I intended the model to learn was a semantic distinction about *argumentati
 
 **Problem 1: The `hot_take` category was defined by exclusion.** The heuristic labeler assigned "reaction" to posts with emotional signals, "analysis" to posts with stat signals, and "hot_take" to everything else. This means hot_take examples are extremely heterogeneous — they include opinion rants, sarcastic jokes, comparative claims with no stats, conversational questions, and many posts that a human might reasonably classify as analysis or reaction. The model could not find a stable pattern to learn because there wasn't one. The category was an artifact of the labeling rule, not a coherent semantic class.
 
-**Problem 2: The model learned surface features that partially work.** The 46.7% accuracy (vs. 33.3% random) shows it learned *something* real: emotional markers → reaction, numbers/stat terms → analysis. But these heuristics fail at the boundaries, especially for hot_takes that use assertive language resembling analysis or short punchy phrasing resembling reactions.
+**Problem 2: The model learned surface features that partially work.** The 43.3% accuracy (vs. 33.3% random) shows it learned *something* real: emotional markers → reaction, numbers/stat terms → analysis. But these heuristics fail at the boundaries, especially for hot_takes that use assertive language resembling analysis or short punchy phrasing resembling reactions.
 
 **What I would do differently:**
 1. Label hot_take examples first using explicit inclusion criteria (confident claim + no supporting evidence), not as a residual category
@@ -471,9 +471,7 @@ ai201-project3-takemeter/
 ├── raw_reddit_posts.json       # 805 raw posts collected via Pullpush.io
 ├── fetch_reddit.py             # Data collection script (Pullpush.io)
 ├── heuristic_label.py          # Rule-based labeling script
-├── label_with_groq.py          # Groq-based labeling script (partial run, rate-limited)
 ├── takemeter_colab.ipynb       # Fine-tuning notebook (run in Colab with T4 GPU)
 ├── app.py                      # Gradio deployed interface
-├── evaluation_results.json     # Full evaluation output (from Colab)
 └── confusion_matrix.png        # Fine-tuned model confusion matrix (from Colab)
 ```
